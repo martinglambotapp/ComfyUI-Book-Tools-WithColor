@@ -83,9 +83,12 @@ class BookToolsTextToImage:
                 "background_style": (["none", "rectangle", "ribbon", "glow"], {"default": "none"}),
                 "background_color": (["auto", "dark", "light"], {"default": "auto"}),
                 "background_padding": ("INT", {"default": 20, "min": 0, "max": 100}),
-                "text_justification": (["left", "center", "right"], {"default": "left"}),
+                "text_justification": (cls._text_justifications, {"default": "left"}),
                 "vertical_position": (["top", "center", "bottom"], {"default": "center"}),
                 "text_color": ("STRING", {"multiline": False, "default": "random"}),
+            },
+            "optional": {
+                "text_justification_int": ("INT", {"default": -1, "min": -1, "max": 2, "step": 1}),
             }
         }
 
@@ -490,6 +493,10 @@ class BookToolsTextToImage:
         image_np = image_tensor.cpu().numpy()
         image = Image.fromarray((image_np.squeeze(0) * 255).astype(np.uint8))
         width, height = image.size
+
+        # Handle text justification override
+        if text_justification_int is not None and 0 <= text_justification_int < len(self._text_justifications):
+            text_justification = self._text_justifications[text_justification_int]
 
         # Override text_color with font_color
         if font_color and font_color.strip():
