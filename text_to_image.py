@@ -482,14 +482,13 @@ class BookToolsTextToImage:
             if i < len(text) - 1:  # Only add spacing if not the last character
                 current_x += spacing
 
-    def create_text_image(self, image, text, font, padding,
+    def create_text_image(self, image, text, font_color, font, padding,
                          line_height_factor, curve_amount=0.0, char_spacing=0.2, 
                          random_position=False, position_offset=20, shadow_offset=4,
                          shadow_blur_radius=0, shadow_color="#000000",
                          outline_thickness=3, use_gradient=False, gradient_direction="vertical",
                          background_style="none", background_color="auto", background_padding=20,
-                         text_justification="left", vertical_position="center", text_color="random",
-                         font_color="#000000", text_justification_int=-1):
+                         text_justification="left", vertical_position="center", text_color="random"):
         image_tensor = image
         image_np = image_tensor.cpu().numpy()
         image = Image.fromarray((image_np.squeeze(0) * 255).astype(np.uint8))
@@ -581,11 +580,11 @@ class BookToolsTextToImage:
         for line in optimal_lines:
             if curve_amount != 0:
                 # For curved text, center is already handled in draw_curved_text
-                self.draw_curved_text(draw, line, loaded_font, width//2, y+2, width - 2*padding, curve_amount, char_spacing, 
+                self.draw_curved_text(draw, line, loaded_font, width//2, y+2, width - 2*padding, curve_amount, char_spacing,
                                     text_color=(max(0, text_color[0] - 100),
                                               max(0, text_color[1] - 100),
                                               max(0, text_color[2] - 100)))
-                self.draw_curved_text(draw, line, loaded_font, width//2, y, width - 2*padding, curve_amount, char_spacing, 
+                self.draw_curved_text(draw, line, loaded_font, width//2, y, width - 2*padding, curve_amount, char_spacing,
                                     text_color=text_color)
             else:
                 # Calculate x position based on justification
