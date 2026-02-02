@@ -65,7 +65,7 @@ class BookToolsTextToImage:
         return {
             "required": {
                 "image": ("IMAGE", ),
-                "text": ("STRING", {"multiline": True, "default": "Hello"}),
+                "text": ("STRING", {"multiline": False, "default": "Hello"}),
                 "font_color": ("STRING", {"multiline": False, "default": "#000000"}),
                 "font": ("STRING", {"default": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"}),
                 "padding": ("INT", {"default": 40, "min": 0}),
@@ -488,7 +488,8 @@ class BookToolsTextToImage:
                          shadow_blur_radius=0, shadow_color="#000000",
                          outline_thickness=3, use_gradient=False, gradient_direction="vertical",
                          background_style="none", background_color="auto", background_padding=20,
-                         text_justification="left", vertical_position="center", text_color="random"):
+                         text_justification="left", vertical_position="center", text_color="random",
+                         text_justification_int=None):
         image_tensor = image
         image_np = image_tensor.cpu().numpy()
         image = Image.fromarray((image_np.squeeze(0) * 255).astype(np.uint8))
@@ -502,6 +503,8 @@ class BookToolsTextToImage:
         if font_color and font_color.strip():
             text_color = font_color
         
+        text = text.replace('\n', ' ')
+
         draw = ImageDraw.Draw(image)
         font = self.font_with_weight(font)
 
@@ -511,17 +514,17 @@ class BookToolsTextToImage:
             effective_height = height - (2 * padding)
             
             # Binary search to find optimal font size
-            low = 8
+            low = 1
             high = max(width, height) + 500
             optimal_font_size = low  # Initialize with low
-            optimal_lines = []
+            optimal_lines = [text]
             
             # First check if low font size fits
             lines, fits, actual_width, actual_height = self.calculate_text_size(
                 text, low, font, effective_width, effective_height, line_height_factor, char_spacing, text_justification
             )
             
-            if fits:
+            if fits and len(lines) == 1:
                 # Use binary search to find the largest font size that fits
                 while low <= high:
                     mid = (low + high) // 2
@@ -529,7 +532,7 @@ class BookToolsTextToImage:
                         text, mid, font, effective_width, effective_height, line_height_factor, char_spacing, text_justification
                     )
                     
-                    if fits:
+                    if fits and len(lines) == 1:
                         optimal_font_size = mid
                         optimal_lines = lines
                         low = mid + 1
@@ -538,7 +541,7 @@ class BookToolsTextToImage:
             else:
                 # Even low font size doesn't fit, use it anyway with overflow
                 optimal_font_size = low
-                optimal_lines = lines
+                optimal_lines = [text]
             
             loaded_font = ImageFont.truetype(font, optimal_font_size)
             
